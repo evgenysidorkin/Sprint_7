@@ -1,8 +1,10 @@
-import pytest
 import requests
-from helpers import generate_random_string, delete_courier_by_login
-from config import BASE_URL, TIMEOUT
 import allure
+from helpers import generate_random_string, delete_courier_by_login
+from config import TIMEOUT
+from api_endpoints import ApiEndpoints
+from test_data import CourierErrorMessages
+
 
 @allure.feature('Курьеры')
 @allure.story('Создание курьера')
@@ -23,7 +25,7 @@ class TestCreateCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier',
+            ApiEndpoints.COURIER,
             json=payload,
             timeout=TIMEOUT
         )
@@ -38,8 +40,6 @@ class TestCreateCourier:
     @allure.description('Проверка, что нельзя создать двух одинаковых курьеров')
     def test_create_duplicate_courier_error(self, create_and_delete_courier):
         
-        assert create_and_delete_courier is not None
-        
         login = create_and_delete_courier["login"]
         password = create_and_delete_courier["password"]
         first_name = create_and_delete_courier["first_name"]
@@ -51,13 +51,13 @@ class TestCreateCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier',
+            ApiEndpoints.COURIER,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 409
-        assert response.json().get("message") == "Этот логин уже используется"
+        assert response.json().get("message") == CourierErrorMessages.LOGIN_ALREADY_USED
     
     @allure.title('Создание курьера без поля login')
     @allure.description('Проверка, что запрос возвращает ошибку, если нет поля login')
@@ -69,13 +69,13 @@ class TestCreateCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier',
+            ApiEndpoints.COURIER,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 400
-        assert response.json().get("message") == "Недостаточно данных для создания учетной записи"
+        assert response.json().get("message") == CourierErrorMessages.INSUFFICIENT_DATA_FOR_CREATE
     
     @allure.title('Создание курьера без поля password')
     @allure.description('Проверка, что запрос возвращает ошибку, если нет поля password')
@@ -87,13 +87,13 @@ class TestCreateCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier',
+            ApiEndpoints.COURIER,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 400
-        assert response.json().get("message") == "Недостаточно данных для создания учетной записи"
+        assert response.json().get("message") == CourierErrorMessages.INSUFFICIENT_DATA_FOR_CREATE
     
     @allure.title('Создание курьера без поля firstName')
     @allure.description('Проверка, что запрос возвращает успех, даже если нет поля firstName')
@@ -108,7 +108,7 @@ class TestCreateCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier',
+            ApiEndpoints.COURIER,
             json=payload,
             timeout=TIMEOUT
         )

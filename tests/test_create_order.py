@@ -1,8 +1,8 @@
 import pytest
 import requests
-from helpers import create_order, cancel_order
-from config import BASE_URL, TIMEOUT
 import allure
+from helpers import create_order, cancel_order
+
 
 @allure.feature('Заказы')
 @allure.story('Создание заказа')

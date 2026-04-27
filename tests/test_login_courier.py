@@ -1,8 +1,10 @@
-import pytest
 import requests
-from helpers import register_new_courier_and_return_login_password, delete_courier_by_login
-from config import BASE_URL, TIMEOUT
 import allure
+from config import TIMEOUT
+from api_endpoints import ApiEndpoints
+from test_data import CourierErrorMessages
+
+
 
 @allure.feature('Курьеры')
 @allure.story('Авторизация курьера')
@@ -12,15 +14,13 @@ class TestLoginCourier:
     @allure.description('Проверка, что курьер может авторизоваться с валидными данными')
     def test_login_courier_success(self, create_and_delete_courier):
         
-        assert create_and_delete_courier is not None
-        
         payload = {
             "login": create_and_delete_courier["login"],
             "password": create_and_delete_courier["password"]
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
@@ -37,13 +37,13 @@ class TestLoginCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 400
-        assert response.json().get("message") == "Недостаточно данных для входа"
+        assert response.json().get("message") == CourierErrorMessages.INSUFFICIENT_DATA_FOR_LOGIN
 
     @allure.title('Авторизация с пустым паролем')
     @allure.description('Проверка, что запрос возвращает ошибку, если пароль пустой')
@@ -55,14 +55,15 @@ class TestLoginCourier:
         }
 
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
 
         assert response.status_code == 400
-        assert response.json().get("message") == "Недостаточно данных для входа"
-
+        assert response.json().get("message") == CourierErrorMessages.INSUFFICIENT_DATA_FOR_LOGIN
+    
+    
     @allure.title('Авторизация с неверным логином')
     @allure.description('Проверка, что возвращается ошибка при неправильном логине')
     def test_login_wrong_login(self):
@@ -73,19 +74,17 @@ class TestLoginCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 404
-        assert response.json().get("message") == "Учетная запись не найдена"
+        assert response.json().get("message") == CourierErrorMessages.ACCOUNT_NOT_FOUND
     
     @allure.title('Авторизация с неверным паролем')
     @allure.description('Проверка, что возвращается ошибка при неправильном пароле')
     def test_login_wrong_password(self, create_and_delete_courier):
-    
-        assert create_and_delete_courier is not None
         
         payload = {
             "login": create_and_delete_courier["login"],
@@ -93,13 +92,13 @@ class TestLoginCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 404
-        assert response.json().get("message") == "Учетная запись не найдена"
+        assert response.json().get("message") == CourierErrorMessages.ACCOUNT_NOT_FOUND
     
     @allure.title('Авторизация несуществующего пользователя')
     @allure.description('Проверка, что возвращается ошибка при авторизации несуществующего пользователя')
@@ -111,10 +110,10 @@ class TestLoginCourier:
         }
         
         response = requests.post(
-            f'{BASE_URL}/courier/login',
+            ApiEndpoints.COURIER_LOGIN,
             json=payload,
             timeout=TIMEOUT
         )
         
         assert response.status_code == 404
-        assert response.json().get("message") == "Учетная запись не найдена"
+        assert response.json().get("message") == CourierErrorMessages.ACCOUNT_NOT_FOUND

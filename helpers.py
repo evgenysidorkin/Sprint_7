@@ -1,10 +1,12 @@
 import requests
 import random
 import string
-from config import BASE_URL, TIMEOUT
+from config import TIMEOUT
+from api_endpoints import ApiEndpoints
+
 
 def generate_random_string(length):
-    """Генерирует случайную строку из букв нижнего регистра"""
+    # Генерирует случайную строку из букв нижнего регистра
     letters = string.ascii_lowercase
     random_string = ''.join(random.choice(letters) for i in range(length))
     return random_string
@@ -26,7 +28,7 @@ def register_new_courier_and_return_login_password():
     }
 
     # отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response
-    response = requests.post(f'{BASE_URL}/courier', data=payload)
+    response = requests.post(ApiEndpoints.COURIER, data=payload)
 
     # если регистрация прошла успешно (код ответа 201), добавляем в список логин и пароль курьера
     if response.status_code == 201:
@@ -41,7 +43,7 @@ def register_new_courier_and_return_login_password():
 def delete_courier_by_login(login, password):
     
     auth_response = requests.post(
-        f'{BASE_URL}/courier/login',
+        ApiEndpoints.COURIER_LOGIN,
         json={"login": login, "password": password},
         timeout=TIMEOUT
     )
@@ -50,7 +52,7 @@ def delete_courier_by_login(login, password):
         courier_id = auth_response.json().get("id")
         if courier_id:
             delete_response = requests.delete(
-                f'{BASE_URL}/courier/{courier_id}',
+                f'{ApiEndpoints.COURIER}/{courier_id}',
                 timeout=TIMEOUT
             )
             return delete_response.status_code == 200
@@ -61,7 +63,7 @@ def cancel_order(track):
     
     if track:
         response = requests.put(
-            f'{BASE_URL}/orders/cancel',
+            ApiEndpoints.CANCEL_ORDER,
             json={"track": track},
             timeout=TIMEOUT
         )
@@ -86,7 +88,7 @@ def create_order(color=None):
         payload["color"] = color
     
     response = requests.post(
-        f'{BASE_URL}/orders',
+       ApiEndpoints.ORDERS,
         json=payload,
         timeout=TIMEOUT
     )
